@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ANTIGRAVITY // TIME LAB — Minimalist Garmin Watchface Trilogy</title>
+    <meta
+      name="description"
+      content="Pure geometric timekeeping for low-resource Garmin smartwatches: DotNumbers, QuietBits, and MorseTime. Zero bloat, zero permissions, adaptive MIP & AMOLED."
+    />
+    <meta name="theme-color" content="#080808" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080808'/%3E%3Ccircle cx='16' cy='8' r='3' fill='%23f5f5f5'/%3E%3Ccircle cx='8' cy='23' r='3' fill='%23f5f5f5'/%3E%3Ccircle cx='24' cy='23' r='3' fill='%23f5f5f5'/%3E%3Cpath d='M16 8L8 23H24Z' fill='none' stroke='%23f5f5f5' stroke-width='1.5'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Shared fixed WebGL canvas rendering all interactive 3D Garmin watches via scissor/viewport -->
+    <canvas id="watch-stage-canvas" aria-hidden="true"></canvas>
+
+    <!-- Subtle architectural blueprint grid backdrop -->
+    <div class="blueprint-grid" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#top" class="brand" aria-label="Antigravity Time Lab Home">
+          <svg class="brand-mark" viewBox="0 0 28 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="14" y1="4" x2="5" y2="19" stroke="currentColor" stroke-width="1.6" />
+            <line x1="14" y1="4" x2="23" y2="19" stroke="currentColor" stroke-width="1.6" />
+            <line x1="5" y1="19" x2="23" y2="19" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="14" cy="4" r="3" fill="currentColor" />
+            <circle cx="5" cy="19" r="3" fill="currentColor" />
+            <circle cx="23" cy="19" r="3" fill="currentColor" />
+          </svg>
+          <span>ANTIGRAVITY <span class="brand-slash">//</span> TIME LAB</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#collection">COLLECTION</a>
+          <span class="nav-dot" aria-hidden="true">·</span>
+          <a href="#about">ABOUT</a>
+          <span class="nav-dot" aria-hidden="true">·</span>
+          <a href="https://apps.garmin.com/search?keywords=DotNumbers" target="_blank" rel="noreferrer">CONNECT IQ</a>
+          <span class="nav-dot" aria-hidden="true">·</span>
+          <a href="https://github.com/franciscobarrios" target="_blank" rel="noreferrer">GITHUB</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero Section -->
+      <section class="hero">
+        <canvas id="hero-webgl-canvas" aria-hidden="true"></canvas>
+        <div class="container hero-content">
+          <div class="hero-eyebrow reveal">
+            <span class="live-indicator" aria-hidden="true"></span>
+            <span>GARMIN CONNECT IQ &nbsp;·&nbsp; <span id="hero-clock">--:--:--</span> LOCAL</span>
+          </div>
+          <h1 class="hero-title reveal">
+            THE MINIMALIST<br />
+            WATCHFACE TRILOGY.
+          </h1>
+          <p class="hero-subtitle reveal">
+            Pure geometric timekeeping for low-resource Garmin smartwatches.<br />
+            Zero bloat, zero permissions, maximum efficiency.
+          </p>
+          <div class="hero-actions reveal">
+            <a href="#collection" class="btn-bracket">[ EXPLORE ON CONNECT IQ ]</a>
+            <button type="button" class="btn-ghost" id="toggle-global-clock" title="Switch between live system clock and design preview times">
+              <span class="btn-dot"></span>
+              <span id="global-clock-label">TIME: LIVE</span>
+            </button>
+          </div>
+
+          <div class="hero-meta-strip reveal">
+            <div class="meta-item">
+              <span class="meta-value">01</span>
+              <span class="meta-label">APPROVED</span>
+            </div>
+            <div class="meta-sep" aria-hidden="true"></div>
+            <div class="meta-item">
+              <span class="meta-value">01</span>
+              <span class="meta-label">AWAITING REVIEW</span>
+            </div>
+            <div class="meta-sep" aria-hidden="true"></div>
+            <div class="meta-item">
+              <span class="meta-value">01</span>
+              <span class="meta-label">IN DEVELOPMENT</span>
+            </div>
+            <div class="meta-sep" aria-hidden="true"></div>
+            <div class="meta-item">
+              <span class="meta-value">109+</span>
+              <span class="meta-label">GARMIN MODELS</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Watchface Collection Cards -->
+      <section id="collection" class="collection-section">
+        <div class="container">
+          <div id="watchface-list" class="watchface-list"></div>
+        </div>
+      </section>
+
+      <!-- About & Technical Comparison -->
+      <section id="about" class="about-section">
+        <div class="container">
+          <div class="section-heading reveal">
+            <span class="section-kicker">04 // ARCHITECTURE</span>
+            <h2 class="section-title">DESIGNED FOR LOW-RESOURCE HARDWARE.</h2>
+            <p class="section-copy">
+              Every watchface is written in Monkey C with zero network calls, zero background services,
+              and zero Connect IQ permissions. Palettes adapt automatically between 64-color transflective
+              MIP screens and high-color AMOLED displays with burn-in protection.
+            </p>
+          </div>
+
+          <div class="principles-grid reveal">
+            <div class="principle-card">
+              <span class="principle-num">01</span>
+              <h3>ZERO PERMISSIONS</h3>
+              <p>Empty <code>&lt;iq:permissions/&gt;</code> manifest. No GPS, no sensors, no telemetry, no battery drain.</p>
+            </div>
+            <div class="principle-card">
+              <span class="principle-num">02</span>
+              <h3>ADAPTIVE MIP &amp; AMOLED</h3>
+              <p>Dynamic pitch and stroke scaling across 208×208 to 454×454+ screens with palette tuning per display tech.</p>
+            </div>
+            <div class="principle-card">
+              <span class="principle-num">03</span>
+              <h3>BURN-IN SAFE AOD</h3>
+              <p>Automatic sleep dimming, reduced lit pixel area, and per-minute pixel shifting on AMOLED watches.</p>
+            </div>
+            <div class="principle-card">
+              <span class="principle-num">04</span>
+              <h3>5 REAL COLOR THEMES</h3>
+              <p>Monochrome White, Classic Amber, Matrix Green, Ice Cyan, and Crimson Red—try them live above.</p>
+            </div>
+          </div>
+
+          <div class="specs-table-wrap reveal">
+            <table class="specs-table">
+              <thead>
+                <tr>
+                  <th>WATCHFACE</th>
+                  <th>STATUS</th>
+                  <th>MIN API</th>
+                  <th>DEVICES</th>
+                  <th>ENCODING</th>
+                  <th>RENDERING</th>
+                </tr>
+              </thead>
+              <tbody id="specs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-headline">BUILT WITH ANTIGRAVITY FOR GARMIN CONNECT IQ</p>
+        <p class="footer-sub">LIGHTWEIGHT &nbsp;·&nbsp; ADAPTIVE MIP &amp; AMOLED &nbsp;·&nbsp; HIGH CONTRAST &nbsp;·&nbsp; BATTERY FRIENDLY</p>
+        <p class="footer-copy">© 2026 ANTIGRAVITY TIME LAB. ALL RIGHTS RESERVED.</p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
